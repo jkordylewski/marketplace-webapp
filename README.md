@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# marketplace-webapp ("Nearby")
 
-## Getting Started
+A local marketplace app — Craigslist/Marketplace-style: post items for
+sale, browse and search by category/location, message sellers, save
+favorites. Next.js (App Router) + TypeScript, backed by PostgreSQL via
+Prisma. Built as a learning project to pick up the standard Next.js stack,
+as a companion to `jobtrack-webapp` (hand-coded Express/raw SQL) — see
+`ARCHITECTURE.md` for what's reused from that project, what's deliberately
+different, and why.
 
-First, run the development server:
+## Prerequisites
+
+- Node.js 22+
+- PostgreSQL (local install, e.g. via Homebrew)
+- A [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) store +
+  token, for image uploads (optional for local dev — listings just show "No
+  photo" without it)
+
+## Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Create a local database and apply migrations:
+   ```bash
+   createdb marketplace_dev
+   npx prisma migrate deploy
+   ```
+3. Create a `.env` file in the project root (see `.env.example`):
+   ```
+   DATABASE_URL="postgresql://<you>@localhost:5432/marketplace_dev?schema=public"
+   AUTH_SECRET="<generate with: openssl rand -base64 32>"
+   BLOB_READ_WRITE_TOKEN="<from your Vercel Blob store, optional locally>"
+   ```
+4. Seed some sample listings and two test users
+   (`alice@example.com` / `bob@example.com`, password `password123`):
+   ```bash
+   npm run seed
+   ```
+
+## Running it
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Testing
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+```
 
-## Learn More
+Integration tests run against a separate database (`marketplace_test`) so
+they never touch your dev data — create and migrate it the same way:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+createdb marketplace_test
+DATABASE_URL="postgresql://<you>@localhost:5432/marketplace_test?schema=public" npx prisma migrate deploy
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Vitest loads `.env.test` for the test `DATABASE_URL` (see
+`tests/setup.ts`); copy `.env.example`'s `DATABASE_URL` line into a new
+`.env.test` pointed at `marketplace_test`. Tests run against one shared
+database and reset it between cases, so test files are intentionally
+serialized (`fileParallelism: false` in `vitest.config.mts`) rather than
+run in parallel.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, tests, and a
+production build on every push, against a fresh Postgres service container.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Built for Vercel: push to a GitHub repo, import it in Vercel, set
+`DATABASE_URL` (e.g. [Neon](https://neon.tech)), `AUTH_SECRET`, and
+`BLOB_READ_WRITE_TOKEN` (from a Vercel Blob store) as environment
+variables, and run `npx prisma migrate deploy` against the production
+database before or during your first deploy. Nothing about the app code
+is Vercel-specific except the image storage module
+(`src/lib/storage.ts`) — see `ARCHITECTURE.md`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## What's out of scope (for now)
+
+Payments, real-time (websocket) chat, geocoding/maps, image moderation, an
+admin panel — see `ARCHITECTURE.md` for why these were deliberately left
+for a later pass.
