@@ -12,9 +12,9 @@ different, and why.
 
 - Node.js 22+
 - PostgreSQL (local install, e.g. via Homebrew)
-- A [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) store +
-  token, for image uploads (optional for local dev — listings just show "No
-  photo" without it)
+- A [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket with
+  public access enabled, plus an R2 API token, for image uploads (only
+  needed locally if you want to post listings with photos)
 
 ## Setup
 
@@ -31,7 +31,11 @@ different, and why.
    ```
    DATABASE_URL="postgresql://<you>@localhost:5432/marketplace_dev?schema=public"
    AUTH_SECRET="<generate with: openssl rand -base64 32>"
-   BLOB_READ_WRITE_TOKEN="<from your Vercel Blob store, optional locally>"
+   R2_ACCOUNT_ID="<your Cloudflare account ID>"
+   R2_ACCESS_KEY_ID="<from an R2 API token>"
+   R2_SECRET_ACCESS_KEY="<from an R2 API token>"
+   R2_BUCKET_NAME="<your bucket name>"
+   R2_PUBLIC_URL="<the bucket's public URL, e.g. https://pub-xxxx.r2.dev>"
    ```
 4. Seed some sample listings and two test users
    (`alice@example.com` / `bob@example.com`, password `password123`):
@@ -91,11 +95,11 @@ yourself alongside the test run.
 ## Deployment
 
 Built for Vercel: push to a GitHub repo, import it in Vercel, set
-`DATABASE_URL` (e.g. [Neon](https://neon.tech)), `AUTH_SECRET`, and
-`BLOB_READ_WRITE_TOKEN` (from a Vercel Blob store) as environment
-variables, and run `npx prisma migrate deploy` against the production
-database before or during your first deploy. Nothing about the app code
-is Vercel-specific except the image storage module
+`DATABASE_URL` (e.g. [Neon](https://neon.tech)), `AUTH_SECRET`, and the
+five `R2_*` variables from `.env.example` as environment variables, and
+run `npx prisma migrate deploy` against the production database before or
+during your first deploy. Nothing in the app code is Vercel-specific;
+images live in Cloudflare R2 behind a single storage module
 (`src/lib/storage.ts`) — see `ARCHITECTURE.md`.
 
 ## What's out of scope (for now)
