@@ -68,8 +68,25 @@ database and reset it between cases, so test files are intentionally
 serialized (`fileParallelism: false` in `vitest.config.mts`) rather than
 run in parallel.
 
-CI (`.github/workflows/ci.yml`) runs typecheck, lint, tests, and a
-production build on every push, against a fresh Postgres service container.
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, tests, a production
+build, and the accessibility suite below on every push, against a fresh
+Postgres service container.
+
+### Accessibility
+
+This app targets Section 508 / WCAG 2.1 AA (see `ARCHITECTURE.md`). Lint
+(`npm run lint`) catches static issues via `eslint-plugin-jsx-a11y`'s
+recommended ruleset. For a runtime audit of the rendered pages:
+
+```bash
+npm run build && npm run start   # a11y tests run against the production build
+npm run test:a11y
+```
+
+`playwright test` starts the app itself (see `playwright.config.ts`) if
+it's not already running on port 3000 — `npm run build && npm run start`
+above is only needed if you want to leave it running and inspect pages
+yourself alongside the test run.
 
 ## Deployment
 

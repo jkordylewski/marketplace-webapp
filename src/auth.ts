@@ -8,6 +8,11 @@ import { loginSchema } from "@/lib/schemas";
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
+  // Auth.js rejects requests whose Host header it doesn't recognize once
+  // running in production mode (`next start`), unless explicitly trusted.
+  // Vercel's own platform sets this automatically; a self-hosted deploy
+  // (or `next start` locally, as in the Playwright a11y suite) needs it set.
+  trustHost: true,
   providers: [
     Credentials({
       credentials: {

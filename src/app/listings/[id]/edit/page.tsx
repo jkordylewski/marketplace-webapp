@@ -19,7 +19,7 @@ export default async function EditListingPage(props: PageProps<"/listings/[id]/e
     <div className="mx-auto max-w-lg">
       <Card>
         <CardHeader>
-          <CardTitle>Edit listing</CardTitle>
+          <CardTitle as="h1">Edit listing</CardTitle>
         </CardHeader>
         <CardContent>
           <ListingForm

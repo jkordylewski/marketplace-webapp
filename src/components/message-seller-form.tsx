@@ -16,6 +16,7 @@ export function MessageSellerForm({ listingId }: { listingId: string }) {
     <form action={formAction} className="flex flex-col gap-2">
       <Textarea
         name="body"
+        aria-label="Message to seller"
         placeholder="Hi, is this still available?"
         required
         rows={3}

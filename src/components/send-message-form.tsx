@@ -19,7 +19,13 @@ export function SendMessageForm({ conversationId }: { conversationId: string }) 
 
   return (
     <form ref={formRef} action={formAction} className="flex gap-2">
-      <Textarea name="body" placeholder="Type a message..." required rows={2} />
+      <Textarea
+        name="body"
+        aria-label="Message"
+        placeholder="Type a message..."
+        required
+        rows={2}
+      />
       {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
       <Button type="submit" disabled={pending}>
         Send

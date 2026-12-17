@@ -76,9 +76,9 @@ export function ListingForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-2">
-          <Label>Category</Label>
+          <Label htmlFor="category">Category</Label>
           <Select name="category" defaultValue={defaults?.category}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="category" className="w-full">
               <SelectValue placeholder="Select a category" />
             </SelectTrigger>
             <SelectContent>
@@ -91,9 +91,9 @@ export function ListingForm({
           </Select>
         </div>
         <div className="flex flex-col gap-2">
-          <Label>Condition</Label>
+          <Label htmlFor="condition">Condition</Label>
           <Select name="condition" defaultValue={defaults?.condition}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="condition" className="w-full">
               <SelectValue placeholder="Select a condition">
                 {(value: string | null) => (value ? conditionLabel(value) : "Select a condition")}
               </SelectValue>

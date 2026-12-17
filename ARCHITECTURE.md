@@ -78,6 +78,43 @@ a third-party real-time service. Good enough for a two-person
 conversation; genuinely real-time chat is explicitly out of scope for this
 pass (see README).
 
+## Accessibility: Section 508 / WCAG 2.1 AA
+
+This project targets Section 508 compliance, which (per the 2017 refresh)
+incorporates WCAG 2.0 Level AA by reference — in practice this app is built
+against the newer WCAG 2.1 AA, a strict superset. That's enforced two ways:
+
+- **Lint time**: `eslint-plugin-jsx-a11y`'s full `recommended` ruleset
+  (`eslint.config.mjs`), at `error` severity. `eslint-config-next` on its
+  own only wires up 5 narrow ARIA-attribute rules as warnings — not enough
+  to catch missing alt text, unlabeled form controls, or keyboard-access
+  issues, so the plugin's rules are added on top.
+- **Runtime, in CI**: `@axe-core/playwright` (`e2e/accessibility.spec.ts`,
+  run via `npm run test:a11y`) drives a real Chromium instance against the
+  built app and fails on any axe-core violation on the home, signup, login,
+  listing-detail, dashboard, favorites, messages, and new-listing pages.
+  Lint-time rules are static analysis on JSX source; axe-core audits the
+  actual rendered DOM (computed color contrast, real heading structure,
+  focus order) — the two catch different classes of bug, which is why both
+  run.
+
+Already fixed by this: shadcn's stock `--muted-foreground` gray (4.34:1,
+just under WCAG AA's 4.5:1 for normal text) was darkened a few percent
+(`globals.css`); several pages had no `<h1>` at all; the homepage's search
+inputs and the Category/Condition selects had no accessible name beyond a
+placeholder (placeholders aren't a substitute for a label — they disappear
+on input and many screen readers don't announce them reliably); a skip-to-
+main-content link was added for keyboard users navigating past the nav bar
+on every page.
+
+A known limitation: shadcn's generated primitives (`src/components/ui/**`)
+are excluded from the `label-has-associated-control` lint rule, because
+Label's actual association is set entirely at the call site (`htmlFor` /
+nesting) and the rule can't see across that boundary — each call site was
+checked by hand instead (see `listing-form.tsx`'s Category/Condition
+selects for an example of a fix the rule itself couldn't catch, since it
+only flags `<Label>` elements, not controls with no label at all).
+
 ## Deliberately out of scope (this pass)
 
 Stripe payments, real-time chat, geocoding/maps, image moderation, an admin

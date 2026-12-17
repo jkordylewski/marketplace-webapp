@@ -23,21 +23,24 @@ export default async function HomePage(props: PageProps<"/">) {
 
   return (
     <div className="flex flex-col gap-6">
+      <h1 className="sr-only">Nearby — browse local listings</h1>
       <form className="flex flex-wrap gap-2" action="/">
         <Input
           name="q"
+          aria-label="Search listings"
           placeholder="Search listings..."
           defaultValue={q}
           className="max-w-xs"
         />
         <Input
           name="location"
+          aria-label="Location"
           placeholder="Location"
           defaultValue={location}
           className="max-w-[160px]"
         />
         <Select name="category" defaultValue={category}>
-          <SelectTrigger className="w-[160px]">
+          <SelectTrigger aria-label="Category" className="w-[160px]">
             <SelectValue placeholder="Any category" />
           </SelectTrigger>
           <SelectContent>

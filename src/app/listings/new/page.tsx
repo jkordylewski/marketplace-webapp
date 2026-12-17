@@ -7,7 +7,7 @@ export default function NewListingPage() {
     <div className="mx-auto max-w-lg">
       <Card>
         <CardHeader>
-          <CardTitle>Sell something</CardTitle>
+          <CardTitle as="h1">Sell something</CardTitle>
         </CardHeader>
         <CardContent>
           <ListingForm action={createListing} submitLabel="Publish listing" />

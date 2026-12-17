@@ -8,7 +8,7 @@ export default function SignupPage() {
     <div className="mx-auto flex max-w-sm flex-col gap-4 py-16">
       <Card>
         <CardHeader>
-          <CardTitle>Create an account</CardTitle>
+          <CardTitle as="h1">Create an account</CardTitle>
         </CardHeader>
         <CardContent>
           <SignupForm />

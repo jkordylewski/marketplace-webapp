@@ -8,7 +8,7 @@ export default function LoginPage() {
     <div className="mx-auto flex max-w-sm flex-col gap-4 py-16">
       <Card>
         <CardHeader>
-          <CardTitle>Sign in</CardTitle>
+          <CardTitle as="h1">Sign in</CardTitle>
         </CardHeader>
         <CardContent>
           <LoginForm />
