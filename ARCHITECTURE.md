@@ -61,11 +61,12 @@ Server Action before the user row is ever created.
 
 ## Images: one module, swappable later
 
-`src/lib/storage.ts` wraps Vercel Blob behind a single
-`uploadListingImage(file)` function. Nothing else in the app imports
-`@vercel/blob` directly, so moving to S3/R2 later (the more
-provider-portable option, if this ever needs to run somewhere other than
-Vercel) only means rewriting that one file.
+`src/lib/storage.ts` wraps Cloudflare R2 (S3-compatible object storage,
+via `@aws-sdk/client-s3` pointed at R2's endpoint) behind a single
+`uploadListingImage(file)` function. Nothing else in the app imports the
+S3 SDK directly, so moving to a different S3-compatible provider later
+only means rewriting that one file. (This started on Vercel Blob; R2 was
+swapped in instead so the app isn't tied to Vercel for storage.)
 
 ## Messaging without websockets
 
